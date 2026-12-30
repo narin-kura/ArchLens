@@ -330,20 +330,25 @@ async def _parse_upload(file: UploadFile, format_hint: Optional[str]) -> Archite
             f"File is too large ({len(content) // 1024} KB). "
             f"Maximum allowed size is {MAX_FILE_BYTES // 1024 // 1024} MB."
         )
-    suffix = Path(file.filename).suffix
+    upload_name = Path(file.filename).name
     with tempfile.TemporaryDirectory() as tmp:
         if is_archive(file.filename):
             # A Helm chart (.tgz from `helm package`) or a folder of
             # manifests / Terraform files, extracted with size and path limits.
-            root = extract_archive(content, file.filename, Path(tmp) / "upload")
-            parser = detect_parser(str(root), format_hint)
-            return await run_in_threadpool(parser.parse, str(root))
-        dest = Path(tmp) / Path(file.filename).name
-        dest.write_bytes(content)
-        source = str(tmp) if suffix == ".tf" else str(dest)
-        parser = detect_parser(source, format_hint)
+            work_dir = Path(tmp) / "upload"
+            source = extract_archive(content, file.filename, work_dir)
+        else:
+            work_dir = Path(tmp)
+            dest = work_dir / upload_name
+            dest.write_bytes(content)
+            source = work_dir if dest.suffix == ".tf" else dest
+        parser = detect_parser(str(source), format_hint)
         # threadpool: text/LLM parsers must not block the event loop
-        return await run_in_threadpool(parser.parse, source)
+        model = await run_in_threadpool(parser.parse, str(source))
+        if source == work_dir and model.name == work_dir.name:
+            # The parser named the model after our temp folder; show the user's file name.
+            model.name = upload_name
+        return model
 
 
 def _parse_text(text: str, format_hint: Optional[str]) -> ArchitectureModel:

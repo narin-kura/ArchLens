@@ -9,11 +9,13 @@ pinned: false
 
 # ArchLens 🔍
 
-[![Website](https://img.shields.io/badge/Coming%20Soon-archlens.vigyatri.com-blue?style=flat-square&logo=google-chrome)](https://archlens.vigyatri.com)
+[![Website](https://img.shields.io/badge/Live-archlens.vigyatri.com-blue?style=flat-square&logo=google-chrome)](https://archlens.vigyatri.com)
+[![Tests](https://github.com/narin-kura/ArchLens/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/narin-kura/ArchLens/actions/workflows/tests.yml)
 [![Hugging Face](https://img.shields.io/badge/Mirror-Hugging%20Face-gray?style=flat-square&logo=huggingface)](https://knnarin-archlens.hf.space)
-[![Google Cloud Run](https://img.shields.io/badge/Powered%20by-GCP%20Cloud%20Run-gray?style=flat-square&logo=google-cloud)](https://archlens-h5axc6napq-uc.a.run.app/)
 
 Architecture security & cost analyzer. Upload a Terraform file or describe your architecture in plain English — get back security risks and cost savings recommendations instantly.
+
+[![ArchLens analysing a sample Terraform file: security findings, fixes and a monthly cost estimate](demo.gif)](https://archlens.vigyatri.com)
 
 ## Features
 
